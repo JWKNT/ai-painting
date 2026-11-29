@@ -1,6 +1,5 @@
 /* AI Painting: the tabs, the introduction with the rules beside it, the paintings, the playback of one painting and the canvas. The shared theme supplies the rest. */
 main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1rem; }
-.site-footer { width: var(--site-frame-width); }
 
 /* The tabs: Paintings, Brushes and Canvas, each a page. */
 .tabs { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--line); }

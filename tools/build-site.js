@@ -53,7 +53,6 @@ function tabs(current, up) {
   return `<nav class="tabs" aria-label="AI Painting">${tab('paintings', '', 'Paintings')}${tab('brushes', BRUSHES + '/', 'Brushes')}${tab('canvas', 'canvas/', 'Canvas')}</nav>`;
 }
 
-const footer = '<footer class="site-footer"><p><a href="https://github.com/JWKNT/ai-painting">Source code</a><span class="ui-link-arrow" aria-hidden="true"></span></p></footer>';
 
 // The link preview: a painting shows as a large picture, and a page without one shows the
 // AI Painting symbol card of the site theme.
@@ -119,7 +118,6 @@ ${works}
 </section>
 </main>
 
-${footer}
 </body></html>
 `;
 }
@@ -163,7 +161,6 @@ ${p.text.map((t) => `<p>${esc(t)}</p>`).join('\n')}
 </article>
 </main>
 
-${footer}
 <script src="../engine/paint-engine.js?v=${stamp('engine/paint-engine.js')}" defer></script>
 <script src="../player/player.js?v=${stamp('player/player.js')}" defer></script>
 <script src="../assets/page.js?v=${stamp('assets/page.js')}" defer></script>
@@ -242,7 +239,6 @@ ${tabs('canvas', '../')}
 </div>
 </template>
 
-${footer}
 <script src="../engine/paint-engine.js?v=${stamp('engine/paint-engine.js')}" defer></script>
 <script src="../player/player.js?v=${stamp('player/player.js')}" defer></script>
 <script src="../assets/canvas.js?v=${stamp('assets/canvas.js')}" defer></script>
