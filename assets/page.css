@@ -158,3 +158,22 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1.
   .nearby-works { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 }
 @media print { .nearby-works { display: none; } }
+
+/* The widest painting sets the height of every row, at each magnification. */
+.columns { display: none; }
+@supports selector(:has(*)) {
+  @media screen and (min-width: 60.01rem) {
+    .intro { grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr); gap: 2rem; }
+    .gallery-options { display: flex; align-items: start; justify-content: end; gap: 1.5rem; }
+    .brush-limits { max-width: 24rem; }
+    .brush-limits summary { padding-block: .7rem; }
+    .columns { display: flex; padding: 0; margin: 0; min-width: max-content; gap: .25rem; border: none; }
+    .columns label { display: grid; place-content: center; width: 2.75rem; height: 2.75rem; border-block-end: 2px solid transparent; cursor: pointer; color: var(--muted); }
+    .columns svg { width: 1.5rem; height: 1.2rem; fill: currentColor; }
+    .columns label:has(:checked) { color: var(--blue); border-color: currentColor; }
+    .columns label:hover { color: var(--ink); background: var(--surface); }
+    .columns label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .intro:has([value="2"]:checked) + .works { --columns: 2; }
+    .intro:has([value="4"]:checked) + .works { --columns: 4; --gap: 1.15rem; row-gap: 1.4rem; }
+  }
+}

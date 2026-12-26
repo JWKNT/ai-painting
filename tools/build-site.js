@@ -98,10 +98,17 @@ function head({ title, description, url, image, up, components, picture }) {
 function landing(all) {
   const list = all.filter((p) => p.slug !== BRUSHES);
   const shape = (p) => +(p.width / p.height).toFixed(4);
+  const sizes = [2, 3, 4].map(columns => {
+    const cells = Array.from({ length: columns }, (_, i) => {
+      const x = i * 24 / columns, width = 24 / columns - 1.5;
+      return `<path d="M${x} 2h${width}v6H${x}zM${x} 10h${width}v6H${x}z"/>`;
+    }).join('');
+    return `<label title="${columns} columns"><input class="sr-only" type="radio" name="columns" value="${columns}" aria-label="${columns} columns"${columns === 3 ? ' checked' : ''}><svg viewBox="0 0 22.5 18" aria-hidden="true">${cells}</svg></label>`;
+  }).join('');
   const works = list.map((p, index) => {
     const src = picture(p), small = picture(p, true);
     const responsive = p.width > 800
-      ? ` srcset="${small}?v=${stamp(small)} 800w, ${src}?v=${stamp(src)} ${p.width}w" sizes="(max-width: 42rem) 100vw, (max-width: 60rem) 50vw, 24rem"`
+      ? ` srcset="${small}?v=${stamp(small)} 800w, ${src}?v=${stamp(src)} ${p.width}w" sizes="(max-width: 42rem) 100vw, (max-width: 60rem) 50vw, 36rem"`
       : '';
     return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${small}?v=${stamp(small)}"${responsive} width="${p.width}" height="${p.height}"${index >= 3 ? ' loading="lazy"' : ' fetchpriority="high"'} alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title).replace(/^(.+?:) (.+)$/, '<strong>$1</strong> $2')}</a></figcaption></figure>`;
   }).join('\n');
@@ -119,12 +126,15 @@ function landing(all) {
 <main id="main" class="page">
 <div class="intro">
   <div class="prose">
-    <p>Claude writes a program for each painting. It starts with one color and adds one brush stroke at a time, without an image generator. Open a painting to watch the strokes or download the video.</p>
+    <p>Claude programs each painting one brush stroke at a time, without an image generator. Open a painting to watch it take shape or download the video.</p>
   </div>
-  <details class="prose brush-limits">
-    <summary>Canvas and brush limits</summary>
-    <p>The canvas measures up to 1,600 pixels on its long side. Brushes can use any color and must be at least 4 pixels wide at half strength. Each stroke must span at least 12 pixels and at least twice the brush width.</p>
-  </details>
+  <div class="gallery-options">
+    <fieldset class="columns"><legend class="sr-only">Paintings per row</legend>${sizes}</fieldset>
+    <details class="prose brush-limits">
+      <summary>Canvas and brush limits</summary>
+      <p>The canvas measures up to 1,600 pixels on its long side. Brushes can use any color and must be at least 4 pixels wide at half strength. Each stroke must span at least 12 pixels and at least twice the brush width.</p>
+    </details>
+  </div>
 </div>
 
 <section class="works" aria-label="Paintings" style="--widest: ${Math.max(...list.map(shape))}">

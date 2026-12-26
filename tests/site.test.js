@@ -131,3 +131,11 @@ test('gallery previews retain the full-size poster and palette colors come from 
     assert.ok(page.includes(`data-role="poster" src="../assets/paintings/${p.slug}.jpg`));
   }
 });
+
+test('gallery column choices share one ordered set of paintings', () => {
+  const page = built['index.html'];
+  assert.deepEqual([...page.matchAll(/name="columns" value="(\d)" aria-label="\1 columns"( checked)?>/g)]
+    .map(([, count, checked]) => [count, Boolean(checked)]), [['2', false], ['3', true], ['4', false]]);
+  assert.deepEqual([...page.matchAll(/<figure style="--ar: [^"]+"><a href="([^"]+)\/">/g)].map(m => m[1]),
+    list.filter(p => p.slug !== BRUSHES).map(p => p.slug));
+});
