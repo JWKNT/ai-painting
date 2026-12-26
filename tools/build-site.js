@@ -137,9 +137,11 @@ ${works}
 }
 
 function page(p, previous, next) {
-  const adjacent = (item, rel, label) => item
-    ? `<a href="../${item.slug}/" rel="${rel}" aria-label="${label} painting, ${esc(item.title)}" title="${esc(item.title)}">${label}</a>`
-    : '';
+  const adjacent = (item, rel, label) => {
+    if (!item) return '';
+    const image = picture(item, true);
+    return `<a href="../${item.slug}/" rel="${rel}"><img src="../${image}?v=${stamp(image)}" alt="" width="${item.width}" height="${item.height}"><span><small>${label}</small>${esc(item.title)}</span></a>`;
+  };
   const src = picture(p), data = `paintings/${p.slug}/painting.json`, brushes = p.slug === BRUSHES;
   return `${head({ title: `${p.title} · AI Painting · jehlp.net`, description: p.summary, url: `${SITE}${p.slug}/`, image: src, picture: p, up: '../', components: true })}
 <body>
@@ -150,7 +152,7 @@ function page(p, previous, next) {
     <span class="site-title">AI Painting</span>
   </div>
   ${brushes ? tabs('brushes', '../') : `<nav aria-label="Painting navigation">
-    ${[adjacent(previous, 'prev', 'Previous'), '<a href="../">All paintings</a>', adjacent(next, 'next', 'Next'), utility].filter(Boolean).join('\n    ')}
+    <a href="../">All paintings</a>${utility}
   </nav>`}
 </header>
 
@@ -178,6 +180,9 @@ function page(p, previous, next) {
 ${p.palette.length ? `<div class="swatches" role="img" aria-label="Brush colors from the painting">${p.palette.map((color) => `<span style="background:${color}"></span>`).join('')}</div>` : ''}
 ${p.text.map((t) => `<p>${esc(t)}</p>`).join('\n')}
 <a class="full-picture" href="../${src}?v=${stamp(src)}">Full image <span>${p.width} × ${p.height}</span></a>
+${brushes || !(previous || next) ? '' : `<nav class="nearby-works" aria-label="Adjacent paintings">
+  ${[adjacent(previous, 'prev', 'Previous'), adjacent(next, 'next', 'Next')].filter(Boolean).join('\n  ')}
+</nav>`}
 </div>
 </article>
 </main>
