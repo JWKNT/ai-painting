@@ -22,6 +22,23 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file));
 const stamp = (file) => crypto.createHash('sha1').update(read(file)).digest('hex').slice(0, 8);
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Sample actual brush colors from the recording. Keep frequently used
+// colors first, skipping near duplicates, then lay them out dark to light.
+function palette(strokes) {
+  const counts = new Map();
+  for (const { color } of strokes) {
+    if (/^#[0-9a-f]{6}$/i.test(color)) counts.set(color, (counts.get(color) || 0) + 1);
+  }
+  const picked = [];
+  for (const [color] of [...counts].sort((a, b) => b[1] - a[1])) {
+    const rgb = color.slice(1).match(/../g).map((channel) => parseInt(channel, 16));
+    if (picked.some((p) => rgb.every((v, i) => Math.abs(v - p.rgb[i]) < 48))) continue;
+    picked.push({ color, rgb, light: .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2] });
+    if (picked.length === 6) break;
+  }
+  return picked.sort((a, b) => a.light - b.light).map((p) => p.color);
+}
+
 function paintings() {
   const dir = path.join(ROOT, 'paintings');
   return fs.readdirSync(dir)
@@ -31,19 +48,22 @@ function paintings() {
       const data = JSON.parse(read(`paintings/${slug}/painting.json`));
       const strokes = data.strokes.length.toLocaleString('en-US');
       const fill = (text) => text.replace(/\{strokes\}/g, strokes);
-      return { slug, ...about, width: data.width, height: data.height, summary: fill(about.summary), text: about.text.map(fill) };
+      return { slug, ...about, palette: palette(data.strokes), width: data.width, height: data.height, summary: fill(about.summary), text: about.text.map(fill) };
     })
     .sort((a, b) => a.order - b.order);
 }
 
-// A JPEG copy of the finished painting, for the landing page and as the first view of its own page.
-function picture(p) {
-  const source = path.join(ROOT, 'paintings', p.slug, 'painting.png'), out = path.join(ROOT, 'assets/paintings', p.slug + '.jpg');
+// The gallery needs a smaller file than the full-size poster on the player.
+function picture(p, preview = false) {
+  const source = path.join(ROOT, 'paintings', p.slug, 'painting.png');
+  const file = `assets/${preview ? 'previews' : 'paintings'}/${p.slug}.jpg`;
+  const out = path.join(ROOT, file);
   if (!fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(source).mtimeMs) {
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '90', source, '--out', out], { stdio: 'ignore' });
+    const resize = preview ? ['--resampleWidth', String(Math.min(p.width, 800))] : [];
+    execFileSync('sips', [...resize, '-s', 'format', 'jpeg', '-s', 'formatOptions', preview ? '82' : '90', source, '--out', out], { stdio: 'ignore' });
   }
-  return `assets/paintings/${p.slug}.jpg`;
+  return file;
 }
 
 const utility = '<span class="site-utility-pair"><a class="site-home" href="https://jehlp.net/" aria-label="Home — jehlp.net" title="Home — jehlp.net"><span aria-hidden="true">✳</span></a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Use dark theme"></button></span>';
@@ -79,8 +99,11 @@ function landing(all) {
   const list = all.filter((p) => p.slug !== BRUSHES);
   const shape = (p) => +(p.width / p.height).toFixed(4);
   const works = list.map((p, index) => {
-    const src = picture(p);
-    return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${src}?v=${stamp(src)}" width="${p.width}" height="${p.height}"${index >= 3 ? ' loading="lazy"' : ' fetchpriority="high"'} alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title)}</a></figcaption></figure>`;
+    const src = picture(p), small = picture(p, true);
+    const responsive = p.width > 800
+      ? ` srcset="${small}?v=${stamp(small)} 800w, ${src}?v=${stamp(src)} ${p.width}w" sizes="(max-width: 42rem) 100vw, (max-width: 60rem) 50vw, 24rem"`
+      : '';
+    return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${small}?v=${stamp(small)}"${responsive} width="${p.width}" height="${p.height}"${index >= 3 ? ' loading="lazy"' : ' fetchpriority="high"'} alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title).replace(/^(.+?:) (.+)$/, '<strong>$1</strong> $2')}</a></figcaption></figure>`;
   }).join('\n');
   return `${head({ title: 'AI Painting · jehlp.net', description: 'Paintings that an AI makes with brush strokes only, each with a playback of all its strokes.', url: SITE, image: `assets/paintings/${list[0].slug}.jpg`, picture: list[0], up: '' })}
 <body>
@@ -152,6 +175,7 @@ function page(p, previous, next) {
 <p class="player-status" data-role="status" role="status" aria-live="polite"></p>
 </div>
 <div class="prose work-text">
+${p.palette.length ? `<div class="swatches" role="img" aria-label="Brush colors from the painting">${p.palette.map((color) => `<span style="background:${color}"></span>`).join('')}</div>` : ''}
 ${p.text.map((t) => `<p>${esc(t)}</p>`).join('\n')}
 <a class="full-picture" href="../${src}?v=${stamp(src)}">Full image <span>${p.width} × ${p.height}</span></a>
 </div>

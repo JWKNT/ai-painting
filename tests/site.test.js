@@ -115,3 +115,19 @@ test('each page has a complete link preview: a painting as a large picture, othe
     }
   }
 });
+
+test('gallery previews retain the full-size poster and palette colors come from recorded strokes', () => {
+  for (const p of list) {
+    if (p.slug !== BRUSHES) {
+      assert.ok(built['index.html'].includes(`src="assets/previews/${p.slug}.jpg`));
+      assert.ok(fs.existsSync(path.join(ROOT, 'assets/previews', p.slug + '.jpg')));
+    }
+    const page = built[p.slug + '/index.html'];
+    const recording = JSON.parse(fs.readFileSync(path.join(ROOT, 'paintings', p.slug, 'painting.json')));
+    const colors = new Set(recording.strokes.map((s) => s.color));
+    const strip = [...page.matchAll(/<span style="background:(#[0-9a-f]{6})"><\/span>/gi)].map((match) => match[1]);
+    assert.deepEqual(strip, p.palette);
+    assert.ok(strip.length && strip.length <= 6 && strip.every((color) => colors.has(color)), p.slug);
+    assert.ok(page.includes(`data-role="poster" src="../assets/paintings/${p.slug}.jpg`));
+  }
+});
