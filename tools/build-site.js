@@ -215,6 +215,7 @@ function canvasPage(list) {
     <label class="ui-field studio-range"><span>Width <output data-role="width-value"></output></span><input type="range" data-role="width" min="0" max="1000" step="1"></label>
     <label class="ui-field studio-range"><span>Opacity <output data-role="opacity-value"></output></span><input type="range" data-role="opacity" min="5" max="100" step="1" value="100"></label>
   </div>
+  <canvas class="brush-sample" data-role="sample" width="288" height="90" aria-label="Brush preview" role="img"></canvas>
   <div class="studio-actions">
     <button type="button" data-role="undo" disabled>Undo</button>
     <button type="button" data-role="redo" disabled>Redo</button>

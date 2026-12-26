@@ -84,6 +84,20 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1.
 }
 
 /* The canvas: the tools over it, and the canvas as large as the window lets it be. */
+.studio { container-type: inline-size; }
+.brush-sample { display: none; }
+@container (min-width: 68rem) {
+  .studio:not(.is-playing) .brush-sample {
+    display: block;
+    flex: 1 1 5rem;
+    min-width: 0;
+    width: 0;
+    max-width: 12rem;
+    height: auto;
+    align-self: center;
+    border: 1px solid var(--line);
+  }
+}
 .studio-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: .75rem; }
 .studio-tools .ui-select, .studio-tools select { width: 7.5rem; }
 .studio input[type="color"], .studio-dialog input[type="color"] { width: 3.25rem; height: var(--control-size); padding: 3px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--paper); cursor: pointer; }

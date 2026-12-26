@@ -63,6 +63,7 @@
     root.style.setProperty('--ar', String(W / H));
     clean();
     showAll();
+    queueSample();
   }
 
   // ---- brush settings
@@ -97,6 +98,38 @@
     if (pr) input.pr = pr;
     return PE.normalize(input, strokes.length, brushes);
   }
+
+  // Preview on a separate surface. Never add a sample to the recording,
+  // undo history or saved canvas. A wide stroke extends past the sample.
+  const sample = $('sample');
+  const sw = sample.width, sh = sample.height;
+  const sampleContext = sample.getContext('2d');
+  const samplePixels = sampleContext.createImageData(sw, sh);
+  let sampleEngine, sampleFrame;
+  function drawSample() {
+    sampleFrame = null;
+    if (!sample.clientWidth) return;
+    if (sampleEngine?.background !== background) {
+      sampleEngine = new PE.Engine(sw, sh, background, brushes);
+    } else {
+      sampleEngine.clear();
+    }
+    // Blend carries no paint. Put a stripe under it to show how it moves color.
+    if (brushes[brushEl.value].mix === 1) {
+      sampleEngine.stroke(PE.normalize({ brush: 'round', width: 48, color: colorEl.value,
+        pts: [68, -10, 68, sh + 10] }, 0, brushes));
+    }
+    const half = Math.max(116, PE.requiredSpan(width) / 2 + 1);
+    sampleEngine.stroke(record([sw / 2 - half, 56, 95, 33, 188, 52, sw / 2 + half, 36]));
+    sampleEngine.blit(samplePixels.data, 0, 0, sw, sh);
+    sampleContext.putImageData(samplePixels, 0, 0);
+  }
+  function queueSample() {
+    if (!sampleFrame) sampleFrame = requestAnimationFrame(drawSample);
+  }
+  brushEl.addEventListener('change', queueSample);
+  for (const field of [colorEl, widthEl, opacityEl]) field.addEventListener('input', queueSample);
+  new ResizeObserver(queueSample).observe(sample);
 
   // ---- painting with the pointer
   let drag = null, shown = null, queued = false;
