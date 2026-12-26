@@ -2,19 +2,23 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1.
 .site-header .tabs > a { display: inline-flex; align-items: center; min-height: var(--control-size); border-bottom: 2px solid transparent; }
 .site-header.site-header--identity .tabs > a[aria-current="page"] { border-bottom-color: var(--ink); color: var(--ink); text-decoration: none; }
 
-.intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3rem; margin-bottom: 1.75rem; }
-.intro p { margin: 0; }
+.intro { display: grid; align-items: start; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: .75rem 3rem; margin-bottom: 1.5rem; }
+.intro .prose { max-width: none; }
+.intro p { margin: 0; text-align: start; text-wrap: pretty; }
+.brush-limits { border: 0; margin: 0; padding: 0; }
+.brush-limits summary { text-align: end; cursor: pointer; padding-block: .3rem; font: var(--text-ui)/1.5 var(--ui); color: var(--blue-dark); }
+.brush-limits p { margin-top: .4rem; font-size: var(--text-ui); }
 /* Keep a consistent height within each row, even for narrower canvases. */
 .works { --columns: 3; --gap: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.75rem var(--gap); padding-bottom: var(--section-space); }
 .works figure { flex: 0 0 calc(var(--ar) / var(--widest) * ((100% + var(--gap)) / var(--columns) - var(--gap))); min-width: 0; margin: 0; }
-.works figure > a { display: block; }
+.works figure > a { display: block; background: var(--surface); }
 .works img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-.works figcaption { margin-top: .6rem; font: 700 1rem/1.35 var(--display); }
+.works figcaption { margin-top: .6rem; font: 700 1rem/1.35 var(--display); text-wrap: balance; }
 .works figcaption a { text-decoration: none; }
 .works figure:is(:hover, :focus-within) figcaption a { text-decoration: underline; text-underline-offset: .2em; }
 .works figure:is(:hover, :focus-within) img { border-color: var(--ink); }
 
-/* One painting: the column is as wide as the canvas, and the canvas stays in the window with its controls. */
+/* Fit a single picture and its playback controls in the available height. */
 .work { width: clamp(min(100%, 24rem), calc((100dvh - 16rem) * var(--ar, 1.6)), 100%); margin-inline: auto; padding-bottom: var(--section-space); }
 .work-title { margin: 0 0 .9rem; font: 700 1.75rem/1.2 var(--display); letter-spacing: -.01em; }
 .player-frame { position: relative; aspect-ratio: var(--ar, 1.6); overflow: hidden; border: 1px solid var(--line); cursor: pointer; }
@@ -41,7 +45,34 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1.
 .player-pass { width: 8.5rem; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 .player-controls .ui-select, .player-controls select { width: 7.25rem; }
 .player-status { min-height: 1.4em; margin: .45rem 0 0; color: var(--muted); font: var(--text-ui)/1.4 var(--ui, var(--serif)); text-align: start; hyphens: manual; }
+.work-picture { min-width: 0; }
 .work-text { margin-top: .9rem; }
+.full-picture { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .75rem; font: var(--text-ui)/1.5 var(--ui); }
+.full-picture span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.work .player-status:empty { min-height: 0; }
+.work .player-controls [data-role="play"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.work .player-controls [data-role="play"]:hover { background: var(--surface); color: var(--ink); }
+
+/* Beside a landscape canvas the reader can follow the notes during playback. */
+@media screen and (min-width: 70rem) {
+  :root:has(.work) { --site-frame-page: 86rem; }
+  .work {
+    --picture-width: clamp(38rem, calc((100dvh - 12rem) * var(--ar)), 100% - 22rem);
+    display: grid;
+    width: min(100%, calc(var(--picture-width) + 26rem));
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26%);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.5rem, 2.5vw, 2.75rem);
+    align-items: start;
+  }
+  .work-title, .work-text { grid-column: 2; }
+  .work-title { margin: 0 0 .9rem; text-wrap: balance; }
+  .work-picture { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+  .work-text { margin-top: 0; }
+  .work-text p { text-align: start; text-wrap: pretty; hyphens: manual; }
+  .work-text p:first-child { margin-top: 0; }
+  .work-text .full-picture { border-top: 1px solid var(--line); width: 100%; padding-top: .75rem; }
+}
 
 /* The canvas: the tools over it, and the canvas as large as the window lets it be. */
 .studio-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: .75rem; }
@@ -65,6 +96,7 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1.
 
 @media (max-width: 60rem) {
   .intro { grid-template-columns: minmax(0, 1fr); }
+  .brush-limits summary { text-align: start; }
   .works { --columns: 2; }
 }
 @media (max-width: 42rem) {

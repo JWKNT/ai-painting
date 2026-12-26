@@ -80,7 +80,7 @@ function landing(all) {
   const shape = (p) => +(p.width / p.height).toFixed(4);
   const works = list.map((p, index) => {
     const src = picture(p);
-    return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${src}?v=${stamp(src)}" width="${p.width}" height="${p.height}"${index >= 3 ? ' loading="lazy"' : ''} alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title)}</a></figcaption></figure>`;
+    return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${src}?v=${stamp(src)}" width="${p.width}" height="${p.height}"${index >= 3 ? ' loading="lazy"' : ' fetchpriority="high"'} alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title)}</a></figcaption></figure>`;
   }).join('\n');
   return `${head({ title: 'AI Painting · jehlp.net', description: 'Paintings that an AI makes with brush strokes only, each with a playback of all its strokes.', url: SITE, image: `assets/paintings/${list[0].slug}.jpg`, picture: list[0], up: '' })}
 <body>
@@ -96,11 +96,12 @@ function landing(all) {
 <main id="main" class="page">
 <div class="intro">
   <div class="prose">
-    <p>Claude writes a program for each painting. The program starts with a single color and draws one brush stroke at a time, without an image generator. Open a painting to replay the strokes or download the video.</p>
+    <p>Claude writes a program for each painting. It starts with one color and adds one brush stroke at a time, without an image generator. Open a painting to watch the strokes or download the video.</p>
   </div>
-  <div class="prose">
+  <details class="prose brush-limits">
+    <summary>Canvas and brush limits</summary>
     <p>The canvas measures up to 1,600 pixels on its long side. Brushes can use any color and must be at least 4 pixels wide at half strength. Each stroke must span at least 12 pixels and at least twice the brush width.</p>
-  </div>
+  </details>
 </div>
 
 <section class="works" aria-label="Paintings" style="--widest: ${Math.max(...list.map(shape))}">
@@ -133,6 +134,7 @@ function page(p, previous, next) {
 <main id="main" class="page">
 <article class="work" data-player data-src="../${data}?v=${stamp(data)}" data-name="${p.slug}" style="--ar: ${+(p.width / p.height).toFixed(4)}">
 <h1 class="work-title${brushes ? ' sr-only' : ''}">${esc(p.title)}</h1>
+<div class="work-picture">
 <div class="player-frame" data-role="frame">
   <canvas data-role="view" width="${p.width}" height="${p.height}"></canvas>
   <img data-role="poster" src="../${src}?v=${stamp(src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}">
@@ -148,8 +150,10 @@ function page(p, previous, next) {
   <button type="button" data-role="download">Download video</button>
 </div>
 <p class="player-status" data-role="status" role="status" aria-live="polite"></p>
+</div>
 <div class="prose work-text">
 ${p.text.map((t) => `<p>${esc(t)}</p>`).join('\n')}
+<a class="full-picture" href="../${src}?v=${stamp(src)}">Full image <span>${p.width} × ${p.height}</span></a>
 </div>
 </article>
 </main>
