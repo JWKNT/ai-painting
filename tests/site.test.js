@@ -36,6 +36,17 @@ test('the landing page links each painting once from its picture and once from i
   }
 });
 
+test('adjacent paintings follow catalogue order and skip the brush test', () => {
+  const works = list.filter((p) => p.slug !== BRUSHES);
+  works.forEach((p, i) => {
+    const html = built[`${p.slug}/index.html`];
+    for (const [rel, item] of [['prev', works[i - 1]], ['next', works[i + 1]]]) {
+      if (item) assert.ok(html.includes(`href="../${item.slug}/" rel="${rel}"`), p.slug);
+      else assert.ok(!html.includes(`rel="${rel}"`), p.slug);
+    }
+  });
+});
+
 test('a painting page has the picture, the player controls and the files they need', () => {
   for (const p of list) {
     const html = built[`${p.slug}/index.html`];

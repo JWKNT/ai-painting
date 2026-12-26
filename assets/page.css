@@ -1,22 +1,18 @@
-/* AI Painting: the tabs, the introduction with the rules beside it, the paintings, the playback of one painting and the canvas. The shared theme supplies the rest. */
-main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1rem; }
+main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1.5rem; }
+.site-header .tabs > a { display: inline-flex; align-items: center; min-height: var(--control-size); border-bottom: 2px solid transparent; }
+.site-header.site-header--identity .tabs > a[aria-current="page"] { border-bottom-color: var(--ink); color: var(--ink); text-decoration: none; }
 
-/* The tabs: Paintings, Brushes and Canvas, each a page. */
-.tabs { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
-.tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
-.tabs a:hover { color: var(--ink); }
-.tabs a[aria-current="page"] { border-bottom-color: var(--ink); color: var(--ink); }
-
-/* The landing page */
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
-.intro > .prose > p:first-child, .rules > p:first-child { margin-top: 0; }
-.rules ul { margin: 0; padding-left: 1.2rem; }
-.rules li { margin: 0 0 .5rem; }
-/* The paintings all stand at one height. Two of the widest shape fill a row, and a narrower shape keeps their height. */
-.works { display: flex; flex-wrap: wrap; gap: 1.75rem 1.5rem; margin-block: var(--section-space); padding-top: var(--section-space); border-top: 1px solid var(--line); }
-.works figure { flex: 0 0 calc(var(--ar) / var(--widest) * (100% - 1.5rem) / 2); min-width: 0; margin: 0; }
+.intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3rem; margin-bottom: 1.75rem; }
+.intro p { margin: 0; }
+/* Keep a consistent height within each row, even for narrower canvases. */
+.works { --columns: 3; --gap: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.75rem var(--gap); padding-bottom: var(--section-space); }
+.works figure { flex: 0 0 calc(var(--ar) / var(--widest) * ((100% + var(--gap)) / var(--columns) - var(--gap))); min-width: 0; margin: 0; }
+.works figure > a { display: block; }
 .works img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-.works figcaption { margin-top: .45rem; font: var(--text-ui)/1.45 var(--ui, var(--serif)); }
+.works figcaption { margin-top: .6rem; font: 700 1rem/1.35 var(--display); }
+.works figcaption a { text-decoration: none; }
+.works figure:is(:hover, :focus-within) figcaption a { text-decoration: underline; text-underline-offset: .2em; }
+.works figure:is(:hover, :focus-within) img { border-color: var(--ink); }
 
 /* One painting: the column is as wide as the canvas, and the canvas stays in the window with its controls. */
 .work { width: clamp(min(100%, 24rem), calc((100dvh - 16rem) * var(--ar, 1.6)), 100%); margin-inline: auto; padding-bottom: var(--section-space); }
@@ -57,8 +53,8 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1r
 .studio-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .studio-actions button { white-space: nowrap; }
 .studio-actions button:disabled { opacity: .5; cursor: default; }
-.studio-frame, .studio-player { width: clamp(min(100%, 18rem), calc((100dvh - 18.5rem) * var(--ar, 1.6)), 100%); margin-inline: auto; }
-.studio-player { width: clamp(min(100%, 18rem), calc((100dvh - 20rem) * var(--ar, 1.6)), 100%); }
+.studio-frame, .studio-player { width: clamp(min(100%, 18rem), calc((100dvh - 14.5rem) * var(--ar, 1.6)), 100%); margin-inline: auto; }
+.studio-player { width: clamp(min(100%, 18rem), calc((100dvh - 16rem) * var(--ar, 1.6)), 100%); }
 .studio-frame { position: relative; aspect-ratio: var(--ar, 1.6); overflow: hidden; border: 1px solid var(--line); cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .studio-frame canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .studio .player-status { text-align: center; }
@@ -69,11 +65,10 @@ main.page { width: var(--site-frame-width); margin-inline: auto; padding-top: 1r
 
 @media (max-width: 60rem) {
   .intro { grid-template-columns: minmax(0, 1fr); }
-  .rules { margin-top: .4rem; }
-  /* One painting to a row: the widest shape takes the full width, and the others keep its height. */
-  .works figure { flex: none; width: calc(100% * var(--ar) / var(--widest)); }
+  .works { --columns: 2; }
 }
 @media (max-width: 42rem) {
+  .works { --columns: 1; }
   .player-track { order: -1; flex-basis: 100%; }
   .player-pass { display: none; }
 }

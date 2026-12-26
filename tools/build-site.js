@@ -50,7 +50,7 @@ const utility = '<span class="site-utility-pair"><a class="site-home" href="http
 // The three parts of AI Painting. Each is a page, and the tab of the page is marked.
 function tabs(current, up) {
   const tab = (key, href, label) => `<a href="${up}${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`;
-  return `<nav class="tabs" aria-label="AI Painting">${tab('paintings', '', 'Paintings')}${tab('brushes', BRUSHES + '/', 'Brushes')}${tab('canvas', 'canvas/', 'Canvas')}</nav>`;
+  return `<nav class="tabs" aria-label="AI Painting">${tab('paintings', '', 'Paintings')}${tab('brushes', BRUSHES + '/', 'Brushes')}${tab('canvas', 'canvas/', 'Canvas')}${utility}</nav>`;
 }
 
 
@@ -78,9 +78,9 @@ function head({ title, description, url, image, up, components, picture }) {
 function landing(all) {
   const list = all.filter((p) => p.slug !== BRUSHES);
   const shape = (p) => +(p.width / p.height).toFixed(4);
-  const works = list.map((p) => {
+  const works = list.map((p, index) => {
     const src = picture(p);
-    return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${src}?v=${stamp(src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title)}</a></figcaption></figure>`;
+    return `<figure style="--ar: ${shape(p)}"><a href="${p.slug}/"><img src="${src}?v=${stamp(src)}" width="${p.width}" height="${p.height}"${index >= 3 ? ' loading="lazy"' : ''} alt="${esc(p.alt)}"></a><figcaption><a href="${p.slug}/">${esc(p.title)}</a></figcaption></figure>`;
   }).join('\n');
   return `${head({ title: 'AI Painting · jehlp.net', description: 'Paintings that an AI makes with brush strokes only, each with a playback of all its strokes.', url: SITE, image: `assets/paintings/${list[0].slug}.jpg`, picture: list[0], up: '' })}
 <body>
@@ -90,27 +90,17 @@ function landing(all) {
     <img class="site-mark" src="assets/mark.png" width="32" height="32" alt="">
     <h1 class="site-title">AI Painting</h1>
   </div>
-  <nav aria-label="Page links">
-    ${utility}
-  </nav>
+  ${tabs('paintings', '')}
 </header>
 
 <main id="main" class="page">
-${tabs('paintings', '')}
 <div class="intro">
-<div class="prose">
-<p>Claude, an AI model, makes each painting here. It writes a program, and the program paints with brush strokes on a canvas of one color. It uses no image generator.</p>
-<p>The program records each stroke. Open a painting to play its strokes in sequence. You can also download the playback as a video.</p>
-</div>
-<div class="rules prose">
-<p>The program must obey these rules:</p>
-<ul>
-<li>A brush is at least 4 pixels wide.</li>
-<li>Each stroke moves at least two times the width of its brush.</li>
-<li>The canvas is at most 1,600 pixels on its long side.</li>
-<li>A stroke can have any color.</li>
-</ul>
-</div>
+  <div class="prose">
+    <p>Claude writes a program for each painting. The program starts with a single color and draws one brush stroke at a time, without an image generator. Open a painting to replay the strokes or download the video.</p>
+  </div>
+  <div class="prose">
+    <p>The canvas measures up to 1,600 pixels on its long side. Brushes can use any color and must be at least 4 pixels wide at half strength. Each stroke must span at least 12 pixels and at least twice the brush width.</p>
+  </div>
 </div>
 
 <section class="works" aria-label="Paintings" style="--widest: ${Math.max(...list.map(shape))}">
@@ -122,7 +112,10 @@ ${works}
 `;
 }
 
-function page(p) {
+function page(p, previous, next) {
+  const adjacent = (item, rel, label) => item
+    ? `<a href="../${item.slug}/" rel="${rel}" aria-label="${label} painting, ${esc(item.title)}" title="${esc(item.title)}">${label}</a>`
+    : '';
   const src = picture(p), data = `paintings/${p.slug}/painting.json`, brushes = p.slug === BRUSHES;
   return `${head({ title: `${p.title} · AI Painting · jehlp.net`, description: p.summary, url: `${SITE}${p.slug}/`, image: src, picture: p, up: '../', components: true })}
 <body>
@@ -132,12 +125,12 @@ function page(p) {
     <img class="site-mark" src="../assets/mark.png" width="32" height="32" alt="">
     <span class="site-title">AI Painting</span>
   </div>
-  <nav aria-label="Site links">
-    ${brushes ? '' : '<a href="../">All paintings</a>\n    '}${utility}
-  </nav>
+  ${brushes ? tabs('brushes', '../') : `<nav aria-label="Painting navigation">
+    ${[adjacent(previous, 'prev', 'Previous'), '<a href="../">All paintings</a>', adjacent(next, 'next', 'Next'), utility].filter(Boolean).join('\n    ')}
+  </nav>`}
 </header>
 
-<main id="main" class="page">${brushes ? '\n' + tabs('brushes', '../') : ''}
+<main id="main" class="page">
 <article class="work" data-player data-src="../${data}?v=${stamp(data)}" data-name="${p.slug}" style="--ar: ${+(p.width / p.height).toFixed(4)}">
 <h1 class="work-title${brushes ? ' sr-only' : ''}">${esc(p.title)}</h1>
 <div class="player-frame" data-role="frame">
@@ -180,13 +173,10 @@ function canvasPage(list) {
     <img class="site-mark" src="../assets/mark.png" width="32" height="32" alt="">
     <span class="site-title">AI Painting</span>
   </div>
-  <nav aria-label="Site links">
-    ${utility}
-  </nav>
+  ${tabs('canvas', '../')}
 </header>
 
 <main id="main" class="page">
-${tabs('canvas', '../')}
 <h1 class="sr-only">Canvas</h1>
 <noscript><p>The canvas needs JavaScript.</p></noscript>
 <div class="studio" data-studio hidden>
@@ -249,7 +239,12 @@ ${tabs('canvas', '../')}
 // Every generated page, as { 'path/from/root.html': text }.
 function pages() {
   const list = paintings(), out = { 'index.html': landing(list), 'canvas/index.html': canvasPage(list) };
-  for (const p of list) out[`${p.slug}/index.html`] = page(p);
+  const works = list.filter((p) => p.slug !== BRUSHES);
+  works.forEach((p, index) => {
+    out[`${p.slug}/index.html`] = page(p, works[index - 1], works[index + 1]);
+  });
+  const brushes = list.find((p) => p.slug === BRUSHES);
+  if (brushes) out[`${BRUSHES}/index.html`] = page(brushes);
   return out;
 }
 
